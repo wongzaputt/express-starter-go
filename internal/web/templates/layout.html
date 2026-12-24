@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · {{.App}}</title>
+  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <strong>{{.App}}</strong>
+    <nav>{{range .Tabs}}<a href="{{.Path}}{{if and $.Company.Name (ne .Path "/")}}?c={{$.Company.Name}}{{end}}"{{if eq .Path $.Path}} aria-current="page"{{end}}>{{.Name}}</a>{{end}}</nav>
+    {{if .Tabs}}<form method="post" action="/quit"><button class="quiet">ปิดโปรแกรม</button></form>{{end}}
+  </header>
+  <main>{{template "content" .}}</main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+{{define "company"}}
+<label>บริษัท/ปี
+  <select name="c" class="auto">{{range .Companies}}<option{{if eq .Name $.Company.Name}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+{{end}}
+{{define "asof"}}{{if not .SyncedAt.IsZero}}<p class="muted">ข้อมูล {{.Company.Name}} ณ {{thaiTime .SyncedAt}}</p>{{end}}{{end}}
+{{define "nodata"}}
+<section class="card"><p>ยังไม่มีข้อมูลในโปรแกรม ไปที่ <a href="/">แท็บข้อมูล</a> เพื่อตั้งโฟลเดอร์ต้นทางและ sync</p></section>
+{{end}}

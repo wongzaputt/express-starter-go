@@ -1,0 +1,23 @@
+# ข้อมูลจริงและค่าตั้ง ห้าม commit เด็ดขาด
+/data/
+*.DBF
+*.dbf
+*.CDX
+*.cdx
+*.FPT
+*.fpt
+*.pdf
+!/internal/statement/testdata/*.pdf
+*.csv
+*.xls
+*.xlsx
+
+# คู่มือให้ Claude แจกเฉพาะผู้อบรม ไม่ได้อยู่ใน repo ที่เปิด Public
+# เมื่อเป็นโปรเจกต์ของคุณเองใน repo Private แล้ว ให้ลบบรรทัดนี้ เพื่อให้ CLAUDE.md ถูกเก็บเวอร์ชันไปด้วย
+/CLAUDE.md
+
+# ไฟล์ที่สร้างจากโค้ด
+/dist/
+*.exe
+.DS_Store
+/vendor/

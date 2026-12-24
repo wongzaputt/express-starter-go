@@ -1,0 +1,22 @@
+{{define "content"}}
+{{$d := .Data}}
+{{if not .Company.Name}}{{template "nodata" .}}{{else}}
+<form class="bar" action="/tables">
+  {{template "company" .}}
+  <label>ตาราง
+    <select name="t" class="auto"><option value="">เลือกตาราง</option>{{range $d.Tables}}<option{{if eq . $d.Table}} selected{{end}}>{{.}}</option>{{end}}</select></label>
+  <label>ค้นหาในทุกช่อง
+    <input name="q" value="{{$d.Query}}" type="search"></label>
+  <button class="btn">แสดง</button>
+  {{if $d.Table}}<a class="btn quietbtn" href="/tables.xlsx?c={{.Company.Name}}&amp;t={{$d.Table}}&amp;q={{$d.Query}}">Excel</a>{{end}}
+</form>
+{{template "asof" .}}
+{{if $d.Table}}
+<p>พบ {{comma $d.Found}} แถว · {{printf "%.1f" $d.Seconds}} วินาที{{if gt $d.Found (len $d.Rows)}} · แสดง {{comma (len $d.Rows)}} แถวแรก (กด Excel เพื่อดูครบ){{end}}</p>
+<div class="scroll grid"><table>
+  <thead><tr><th class="n">แถว</th>{{range $d.Fields}}<th>{{.Name}}</th>{{end}}</tr></thead>
+  <tbody>{{range $d.Rows}}<tr><td class="n muted">{{.Number}}</td>{{range .Values}}<td{{if isNumber .}} class="n"{{end}}>{{show .}}</td>{{end}}</tr>{{end}}</tbody>
+</table></div>
+{{else}}<p>เลือกตารางที่ต้องการดู เช่น ARMAS ลูกค้า · STMAS สินค้า · ARTRN เอกสารขาย · BKTRN รายการธนาคาร</p>{{end}}
+{{end}}
+{{end}}

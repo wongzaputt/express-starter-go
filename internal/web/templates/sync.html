@@ -1,0 +1,58 @@
+{{define "content"}}
+{{$d := .Data}}{{$st := $d.State}}
+<section class="card">
+  <div class="head">
+    <h1>ข้อมูล Express ในโปรแกรม</h1>
+    {{if $d.Settings.Sources}}
+    <form method="post" action="/sync"><button class="btn"{{if $st.Running}} disabled{{end}}>Sync ตอนนี้</button></form>
+    {{end}}
+  </div>
+  {{if $st.Running}}
+  <div id="progress"><p>กำลังตรวจและคัดลอก <span id="file">{{$st.File}}</span></p><progress id="bar" max="100" value="0"></progress></div>
+  {{end}}
+  {{if $st.Results}}
+  <div class="scroll"><table>
+    <thead><tr><th>โฟลเดอร์</th><th>ครบล่าสุดเมื่อ</th><th>รอบล่าสุด</th></tr></thead>
+    <tbody>{{range $st.Results}}<tr>
+      <td><strong>{{.Folder}}</strong><br><span class="muted">{{.Source}}</span></td>
+      <td>{{thaiTime .OKAt}}</td>
+      <td>{{if .Problem}}<span class="bad">ไม่สำเร็จ:</span> {{.Problem}}{{else}}คัดลอก {{comma .Copied}} ไฟล์ · ไม่เปลี่ยน {{comma .Same}} ไฟล์{{range .Failed}}<br><span class="bad">ไม่สำเร็จ:</span> {{.}}{{end}}{{end}}</td>
+    </tr>{{end}}</tbody>
+  </table></div>
+  {{else if not $st.Running}}<p>{{if .Companies}}ใช้ข้อมูลที่วางไว้ในโฟลเดอร์ data:{{range .Companies}} {{.Name}}{{end}}{{else}}ยังไม่มีข้อมูล ใส่โฟลเดอร์ต้นทางด้านล่างแล้วกดบันทึก{{end}}</p>{{end}}
+</section>
+
+<section class="card">
+  <h2>ตั้งค่า</h2>
+  {{if $d.Problems}}<div class="alert"><strong>ยังไม่ได้บันทึก</strong><ul>{{range $d.Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+  <form method="post" action="/settings" class="stack">
+    <label>โฟลเดอร์ต้นทาง <span class="muted">บรรทัดละหนึ่งบริษัท หนึ่งปี</span>
+      <textarea name="sources" rows="4" class="code" spellcheck="false" autocapitalize="off" placeholder="{{if $d.Mac}}~/DATA/COMPANY68&#10;~/DATA/COMPANY69{{else}}C:\DATA\COMPANY68&#10;C:\DATA\COMPANY69{{end}}">{{$d.Sources}}</textarea></label>
+    <ul class="muted">
+      {{if $d.Mac}}<li>ข้อมูลที่คัดลอกมาไว้ใน Mac เครื่องนี้: <code>~/DATA/COMPANY69</code> (เครื่องหมาย ~ คือโฟลเดอร์ผู้ใช้ของคุณ)</li>
+      <li>ข้อมูลบนเครื่อง server ที่ร้าน: ต่อใน Finder ด้วย ⌘K ก่อน แล้วใส่ <code>/Volumes/EXPRESS/DATA/COMPANY69</code></li>
+      <li>หาที่อยู่ไม่เจอ: คลิกขวาที่โฟลเดอร์ใน Finder กดปุ่ม Option ค้างไว้ เลือก Copy … as Pathname แล้ววางในช่องนี้</li>
+      {{else}}<li>ข้อมูลที่คัดลอกมาไว้ในเครื่องนี้: <code>C:\DATA\COMPANY69</code></li>
+      <li>ข้อมูลบนเครื่อง server ที่ร้าน: <code>\\SERVER\EXPRESS\DATA\COMPANY69</code></li>
+      <li>หาที่อยู่ไม่เจอ: กด Shift ค้างไว้ คลิกขวาที่โฟลเดอร์ เลือก Copy as path แล้ววางในช่องนี้</li>{{end}}
+    </ul>
+    <div class="row">
+      <label>Sync อัตโนมัติ
+        <select name="every">{{range $d.Choices}}<option value="{{.}}"{{if eq . $d.Settings.EveryMinutes}} selected{{end}}>{{if .}}ทุก {{.}} นาที{{else}}ไม่ใช้{{end}}</option>{{end}}</select></label>
+      <label>และตามเวลา <span class="muted">เช่น 06:30, 12:30</span>
+        <input name="times" value="{{$d.Times}}" placeholder="ว่างไว้ = ไม่ใช้"></label>
+    </div>
+    <p class="muted">ทำงานเมื่อเปิดโปรแกรมอยู่ ถ้าปิดไว้ตอนถึงเวลา เปิดโปรแกรมครั้งถัดไปจะ sync ให้ทันที</p>
+    <div><button class="btn"{{if $st.Running}} disabled{{end}}>บันทึกและ sync</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <p>โปรแกรมอ่านจากต้นทางอย่างเดียว ไม่แก้หรือลบอะไรในข้อมูล Express ชุดที่คัดลอกมาอยู่ที่ <code>{{$d.DataDir}}</code></p>
+  {{if $d.Settings.Sources}}
+  <details><summary>ตัวเลขไม่ตรงกับ Express แม้ sync แล้ว</summary>
+    <p>คัดลอกทุกไฟล์ใหม่ทั้งหมด แม้ไฟล์ที่ดูเหมือนไม่เปลี่ยน ใช้เวลานานกว่าปกติ</p>
+    <form method="post" action="/sync"><input type="hidden" name="full" value="1"><button class="btn"{{if $st.Running}} disabled{{end}}>คัดลอกใหม่ทั้งหมด</button></form>
+  </details>{{end}}
+</section>
+{{end}}

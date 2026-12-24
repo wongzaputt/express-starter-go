@@ -1,0 +1,32 @@
+{{define "content"}}
+{{$d := .Data}}
+{{if not .Company.Name}}{{template "nodata" .}}
+{{else}}
+<form class="bar" action="/bank">
+  {{template "company" .}}
+  {{if $d.Accounts}}
+  <label>บัญชี
+    <select name="a" class="auto">{{range $d.Accounts}}<option value="{{.Code}}"{{if eq .Code $d.Account}} selected{{end}}>{{.Code}} · {{.Number}} · {{.Name}}</option>{{end}}</select></label>
+  <label>ตั้งแต่ <input type="date" name="from" value="{{$d.From.Format "2006-01-02"}}"></label>
+  <label>ถึง <input type="date" name="to" value="{{$d.To.Format "2006-01-02"}}"></label>
+  <button class="btn">แสดง</button>
+  <a class="btn quietbtn" href="/bank.xlsx?c={{.Company.Name}}&amp;a={{$d.Account}}&amp;from={{$d.From.Format "2006-01-02"}}&amp;to={{$d.To.Format "2006-01-02"}}">Excel</a>
+  {{end}}
+</form>
+{{template "asof" .}}
+{{if $d.Missing}}<p>บริษัทนี้ไม่มีตาราง {{$d.Missing}} จึงดูรายการธนาคารไม่ได้</p>
+{{else if not $d.Accounts}}<p>ยังไม่มีบัญชีธนาคารที่ตั้งไว้ใน Express</p>
+{{else}}
+<h1>{{date $d.From}} – {{date $d.To}}</h1>
+<p>{{comma (len $d.Moves)}} รายการ · รับ <strong>{{$d.In}}</strong> · จ่าย <strong>{{$d.Out}}</strong> <span class="muted">(เฉพาะที่เข้าบัญชีแล้ว)</span>{{if $d.Waiting}} · รอผ่าน {{comma $d.Waiting}} รายการ{{end}}</p>
+<div class="scroll grid"><table>
+  <thead><tr><th>วันที่</th><th>ประเภท</th><th>เลขที่</th><th class="n">รับ</th><th class="n">จ่าย</th><th>สถานะ</th><th>วันที่เช็ค</th><th>ใบสำคัญ</th><th>ชื่อ</th><th>หมายเหตุ</th></tr></thead>
+  <tbody>{{range $d.Moves}}<tr>
+    <td>{{date .Date}}</td><td>{{.TypeName}}</td><td>{{.ChequeNo}}</td>
+    <td class="n">{{if not .Out}}{{.Amount}}{{end}}</td><td class="n">{{if .Out}}{{.Amount}}{{end}}</td>
+    <td>{{.Kind}}</td><td>{{date .ChequeDate}}</td><td>{{.Voucher}}</td><td>{{.Name}}</td><td>{{.Remark}}</td>
+  </tr>{{else}}<tr><td colspan="10">ไม่มีรายการในช่วงนี้</td></tr>{{end}}</tbody>
+</table></div>
+{{end}}
+{{end}}
+{{end}}

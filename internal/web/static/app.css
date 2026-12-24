@@ -1,0 +1,44 @@
+:root { --main: #1d4e89; --dark: #163a66; --ink: #1c2733; --muted: #596675; --line: #d5dce3; --bg: #f4f6f8; --bad: #b3261e; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 16px/1.55 "Leelawadee UI", "Thonburi", "Sukhumvit Set", "Noto Sans Thai", Tahoma, sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; background: var(--dark); color: #fff; padding: 0 20px; min-height: 52px; }
+nav { display: flex; gap: 4px; flex: 1; }
+nav a { color: #fff; text-decoration: none; padding: 14px; border-bottom: 3px solid transparent; }
+nav a:hover { background: var(--main); }
+nav [aria-current] { border-color: #fff; font-weight: 600; }
+main { padding: 20px; }
+h1 { font-size: 20px; }
+h2 { font-size: 18px; margin-bottom: 12px; }
+p { margin: 8px 0; }
+a { color: var(--main); }
+ul { padding-left: 20px; }
+code, .code { font-family: Consolas, Menlo, monospace; font-size: 15px; }
+code { overflow-wrap: anywhere; }
+.muted { color: var(--muted); font-weight: 400; }
+.bad { color: var(--bad); font-weight: 600; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; max-width: 980px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.alert { background: #fdeceb; color: var(--bad); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; overflow-wrap: anywhere; }
+label { font-weight: 600; }
+input, select, textarea { display: block; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1px solid #8d99a6; border-radius: 6px; padding: 7px 10px; margin-top: 4px; min-height: 40px; max-width: 100%; }
+textarea { width: 100%; }
+.stack { display: grid; gap: 10px; }
+.row, .bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.bar { margin-bottom: 8px; }
+.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 7px 18px; border: 1px solid var(--main); border-radius: 6px; background: var(--main); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--dark); }
+.btn:disabled { opacity: .55; cursor: default; }
+.quietbtn { background: #fff; color: var(--main); }
+.quietbtn:hover { color: #fff; }
+.quiet { background: none; border: 0; color: #fff; font: inherit; cursor: pointer; padding: 8px 0; }
+.quiet:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #f0a020; outline-offset: 1px; }
+progress { width: 100%; height: 14px; accent-color: var(--main); }
+summary { cursor: pointer; padding: 6px 0; }
+.scroll { overflow: auto; }
+.grid { max-height: calc(100vh - 260px); min-height: 240px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.grid th { position: sticky; top: 0; background: #e9eef3; }
+.grid th, .grid td { white-space: nowrap; }
+.n { text-align: right !important; font-variant-numeric: tabular-nums; }
