@@ -313,10 +313,18 @@ func Due(set Settings, last, now time.Time) bool {
 	return false
 }
 
-const retryAfterFailure = 10 * time.Minute
+// retryWaitAfterFailure คือเวลารอก่อนลองใหม่เมื่อ sync ไม่ครบ
+// ช่วง 10 นาทีแรกหลังเปิดโปรแกรมลองทุก 1 นาที เพราะตอนเพิ่งเข้าระบบ ไดรฟ์เครือข่ายอาจยังต่อไม่เสร็จ
+func retryWaitAfterFailure(open time.Duration) time.Duration {
+	if open < 10*time.Minute {
+		return time.Minute
+	}
+	return 10 * time.Minute
+}
 
 // Loop ตรวจตารางเวลาทุก 30 วินาทีจนกว่า ctx จะจบ
 func (s *Syncer) Loop(ctx context.Context) {
+	opened := s.now()
 	for {
 		s.mu.Lock()
 		set, st, now := s.settings, s.state, s.now()
@@ -326,7 +334,7 @@ func (s *Syncer) Loop(ctx context.Context) {
 			failed = failed || !r.OK()
 		}
 		auto := set.EveryMinutes > 0 || len(set.Times) > 0
-		if Due(set, st.StartedAt, now) || auto && failed && now.Sub(st.StartedAt) >= retryAfterFailure {
+		if Due(set, st.StartedAt, now) || auto && failed && now.Sub(st.StartedAt) >= retryWaitAfterFailure(now.Sub(opened)) {
 			s.Start(false)
 		}
 		select {

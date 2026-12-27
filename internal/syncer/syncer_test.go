@@ -1,6 +1,7 @@
 package syncer
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"slices"
@@ -205,5 +206,51 @@ func TestDue(t *testing.T) {
 		if got := Due(c.set, c.last, c.now); got != c.want {
 			t.Errorf("%s: %v", c.name, got)
 		}
+	}
+}
+
+// ตอนเพิ่งเข้าระบบ ไดรฟ์เครือข่ายอาจยังต่อไม่เสร็จ ต้องลองใหม่เองเร็ว ๆ และข้อมูลเดิมต้องไม่หาย
+func TestDriveNotReadyAtLogin(t *testing.T) {
+	s, src := setup(t)
+	if !s.Start(false) || !s.Wait(5*time.Second) || !s.State().Results[0].OK() {
+		t.Fatal("first sync", s.State())
+	}
+	okAt := s.State().Results[0].OKAt
+	if err := os.Rename(src, src+"-away"); err != nil {
+		t.Fatal(err)
+	}
+	s.Start(false)
+	s.Wait(5 * time.Second)
+	if r := s.State().Results[0]; r.OK() || !r.OKAt.Equal(okAt) {
+		t.Errorf("%+v", r)
+	}
+	if _, err := os.Stat(filepath.Join(s.DataDir, "COMPANY69", "ARTRN.DBF")); err != nil {
+		t.Error("lost the old copy:", err)
+	}
+	if a, b := retryWaitAfterFailure(0), retryWaitAfterFailure(time.Hour); a != time.Minute || b != 10*time.Minute {
+		t.Error(a, b)
+	}
+
+	// ไดรฟ์กลับมา: Loop ต้อง sync เองเมื่อครบเวลารอ (นาฬิกาในเทสต์เดินไป 2 นาที)
+	if err := os.Rename(src+"-away", src); err != nil {
+		t.Fatal(err)
+	}
+	set := s.Settings()
+	set.EveryMinutes = 60
+	if err := s.Save(set); err != nil {
+		t.Fatal(err)
+	}
+	s.now = func() time.Time { return time.Now().Add(2 * time.Minute) }
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { s.Loop(ctx); close(done) }()
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end) && !s.State().Results[0].OK(); {
+		time.Sleep(10 * time.Millisecond)
+	}
+	stop()
+	<-done
+	s.Wait(5 * time.Second)
+	if !s.State().Results[0].OK() {
+		t.Error("did not retry", s.State())
 	}
 }
