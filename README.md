@@ -45,13 +45,10 @@
      cd ~/github
      git clone https://github.com/wongzaputt/express-starter-go my-bank-check
      ```
-2. **ผู้อบรม:** ดาวน์โหลด `CLAUDE.md` จาก www.chpchan.com/training/files แล้ววางในโฟลเดอร์ my-bank-check ข้างไฟล์ `README.md`
-   ชื่อต้องเป็น `CLAUDE.md` พอดี ถ้าโหลดซ้ำแล้วได้ `CLAUDE (1).md` ให้เปลี่ยนชื่อก่อน
-   ไฟล์นี้ไม่ได้อยู่ใน repo โปรแกรมทำงานได้โดยไม่มีไฟล์นี้ แต่ Claude จะไม่รู้กฎและความรู้เรื่องตาราง Express
-3. เปิด Claude Desktop → แท็บ **Code** → เลือกโฟลเดอร์นั้น
-4. พิมพ์สั่ง Claude:
-   > เปลี่ยนชื่อโปรแกรมเป็น MyBankCheck เปลี่ยน remote เดิมเป็นชื่อ upstream ลบบรรทัด /CLAUDE.md ออกจาก .gitignore แล้วรันเทสต์ให้ผ่าน
-5. เก็บขึ้น GitHub ของคุณเองได้ แต่ต้องเป็น repo แบบ **Private** เสมอ
+2. เปิด Claude Desktop → แท็บ **Code** → เลือกโฟลเดอร์นั้น
+3. พิมพ์สั่ง Claude:
+   > เปลี่ยนชื่อโปรแกรมเป็น MyBankCheck เปลี่ยน remote เดิมเป็นชื่อ upstream แล้วรันเทสต์ให้ผ่าน
+4. เก็บขึ้น GitHub ของคุณเองได้ แต่ต้องเป็น repo แบบ **Private** เสมอ
 
 Claude อ่าน `CLAUDE.md` เองทุกครั้งที่เริ่มงาน ไฟล์นี้บอกกฎและความรู้เรื่องตาราง Express
 **เจออะไรใหม่เกี่ยวกับข้อมูลของกิจการคุณ ให้สั่ง Claude เพิ่มลงใน CLAUDE.md** ครั้งหน้าจะไม่ต้องอธิบายซ้ำ
