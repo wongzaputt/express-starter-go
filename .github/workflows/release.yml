@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*' # ทำงานอัตโนมัติเมื่อ push tag ที่ขึ้นต้นด้วย v เช่น v1.0.0
+
+permissions:
+  contents: write # ให้สิทธิ์ Action สร้างหน้า Release และอัปโหลดไฟล์
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23' # ปรับให้ตรงกับเวอร์ชัน Go ใน go.mod ได้
+
+      - name: Build binaries
+        run: |
+          mkdir -p dist
+          # Build สำหรับ Windows 64-bit
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/express-starter-windows-amd64.exe .
+          # Build สำหรับ macOS (Apple Silicon M1/M2/M3/M4/M5)
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/express-starter-macos-arm64 .
+          # Build สำหรับ macOS (Intel)
+          GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o dist/express-starter-macos-amd64 .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true # ให้ GitHub สรุปรายการเปลี่ยนแปลง (Commit) ให้อัตโนมัติ
+          files: |
+            dist/express-starter-windows-amd64.exe
+            dist/express-starter-macos-arm64
+            dist/express-starter-macos-amd64
